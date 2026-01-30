@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Virtual - IES Carmen Burgos</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-laser-controls@1.0.0/dist/aframe-laser-controls.min.js"></script>
+    <script src="https://unpkg.com/aframe-look-at-component@0.8.0/dist/aframe-look-at-component.min.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Arial Black', 'Arial Bold', Gadget, sans-serif;
+        }
+        #instrucciones {
+            position: fixed;
+            top: 20px;
+            left: 20px; 
+            background: linear-gradient(135deg, rgba(0, 80, 160, 0.9), rgba(0, 120, 220, 0.9));
+            color: white;
+            padding: 15px 20px; 
+            border-radius: 12px;
+            z-index: 1000;
+            transition: opacity 0.5s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            text-align: left; 
+            border: 2px solid white;
+            max-width: 600px;  
+        }
+        #instrucciones h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px; 
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+        #instrucciones p {
+            margin: 6px 0;
+            font-size: 14px; 
+        }
+        .oculto {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="instrucciones">
+        <h3>🎓 TOUR VIRTUAL IES CARMEN BURGOS DE SEGUI</h3>
+        <p>🔍 <strong>Mueve el ratón</strong> para mirar alrededor</p>
+        <p>👆 <strong>Haz clic</strong> en las opciones que aparecen</p>
+    </div>
+
+    <a-scene 
+        cursor="rayOrigin: mouse"
+        raycaster="objects: .clickable, .boton-opcion, .boton-volver; far: 100"
+        vr-mode-ui="enabled: true"
+        renderer="antialias: true; colorManagement: true"
+        loading-screen="dotsColor: #0080ff; backgroundColor: #000000"
+    >
+        
+        <a-assets>
+            <img id="fondo-instituto" src="assets/images/instituto-360.jpg">
+            <video id="video-opcion-a" 
+                   src="assets/videos/opcion-a-360.mp4"
+                   autoplay="false" 
+                   crossorigin="anonymous"
+                   preload="auto">
+            </video>
+            
+            <video id="video-opcion-b" 
+                   src="assets/videos/opcion-b-360.mp4"
+                   autoplay="false" 
+                   crossorigin="anonymous"
+                   preload="auto">
+            </video>
+            
+            <img id="icono-a" src="assets/images/icono-opcion-a.png">
+            <img id="icono-b" src="assets/images/icono-opcion-b.png">
+            
+            <audio id="click-sound" src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/click.ogg" preload="auto"></audio>
+        </a-assets>
+        
+
+        <a-entity id="punto-referencia" position="0 1.6 0" visible="false"></a-entity>
+        
+        <a-sky id="pantalla-inicio" src="#fondo-instituto" visible="true"></a-sky>
+
+        <!-- Botón MARKETING - Añadido data-activo para control -->
+        <a-entity position="-3 1.8 -5" id="boton-marketing" data-activo="true">
+            <a-image 
+                src="#icono-a"
+                width="1.5" 
+                height="1.5"
+                class="boton-opcion clickable"
+                data-video="video-opcion-a"
+                look-at="#punto-referencia"
+                animation__mouseenter="property: scale; to: 1.4 1.4 1.4; dur: 200"
+                animation__mouseleave="property: scale; to: 1 1 1; dur: 200"
+                animation__click="property: scale; from: 1.2 1.2 1.2; to: 1 1 1; dur: 150"
+            ></a-image>
+            
+            <a-entity position="0 -1.2 0" look-at="#punto-referencia">
+                
+                <a-plane 
+                    width="2.7"
+                    height="0.8"
+                    position="0 0 -0.1"
+                    color="#0066CC"
+                    opacity="0.9"
+                    material="shader: flat; side: double"
+                ></a-plane>
+                
+                <a-text 
+                    value="GRADO SUPERIOR MARKETING Y PUBLICIDAD"
+                    position="0 0 0"
+                    color="#FFFFFF"
+                    align="center"
+                    width="2.3"
+                    font="roboto"
+                    shader="msdf"
+                    negate="false"
+                    wrap-count="25"
+                    baseline="center"
+                    letter-spacing="2"
+                    scale="1.2 1.2 1"
+                ></a-text>
+            </a-entity>
+            
+            <a-ring 
+                position="0 0 0.01"
+                radius-inner="0.75"
+                radius-outer="0.85"
+                color="#00FF00"
+                opacity="0"
+                class="vr-indicator"
+                id="indicator-a"
+                material="shader: flat; side: double"
+                look-at="#punto-referencia"
+            ></a-ring>
+        </a-entity>
+        
+        <!-- Botón PUBLICIDAD - Añadido data-activo para control -->
+        <a-entity position="3 1.8 -5" id="boton-publicidad" data-activo="true">
+            <a-image 
+                src="#icono-b"
+                width="1.5" 
+                height="1.5"
+                class="boton-opcion clickable"
+                data-video="video-opcion-b"
+                look-at="#punto-referencia"
+                animation__mouseenter="property: scale; to: 1.4 1.4 1.4; dur: 200"
+                animation__mouseleave="property: scale; to: 1 1 1; dur: 200"
+                animation__click="property: scale; from: 1.2 1.2 1.2; to: 1 1 1; dur: 150"
+            ></a-image>
+            
+
+            <a-entity position="0 -1.2 0" look-at="#punto-referencia"> 
+                <a-plane 
+                    width="2.8"
+                    height="0.8"
+                    position="0 0 -0.1"
+                    color="#CC0066"
+                    opacity="0.9"
+                    material="shader: flat; side: double"
+                ></a-plane>
+                
+                <a-text 
+                    value="    GRADO MEDIO     ACTIVIDADES COMERCIALES"
+                    position="0 0 0"
+                    color="#FFFFFF"
+                    align="center"
+                    width="2.3"
+                    font="roboto"
+                    shader="msdf"
+                    negate="false"
+                    wrap-count="26"
+                    baseline="center"
+                    letter-spacing="2"
+                    scale="1.2 1.2 1"
+                ></a-text>
+            </a-entity>
+            
+            <a-ring 
+                position="0 0 0.01"
+                radius-inner="0.75"
+                radius-outer="0.85"
+                color="#00FF00"
+                opacity="0"
+                class="vr-indicator"
+                id="indicator-b"
+                material="shader: flat; side: double"
+                look-at="#punto-referencia"
+            ></a-ring>
+        </a-entity>
+        
+
+        <a-sky
+            id="pantalla-video-a"
+            src="#video-opcion-a"
+            visible="false"
+        ></a-sky>
+        
+        <a-entity position="0 -0.8 -3" visible="false" id="volver-a" class="clickable">
+
+            <a-entity look-at="#punto-referencia">
+
+                <a-circle 
+                    radius="0.5"
+                    color="#A52019"
+                    class="boton-volver clickable"
+                    data-pantalla="inicio"
+                    animation__mouseenter="property: scale; to: 1.15 1.15 1.15; dur: 200"
+                    animation__mouseleave="property: scale; to: 1 1 1; dur: 200"
+                    material="shader: flat; side: double"
+                ></a-circle>
+                
+                <a-text 
+                    value="VOLVER"
+                    position="0 0 0.1"
+                    color="#FFFFFF"
+                    align="center"
+                    width="5" 
+                    font="roboto"
+                    shader="msdf"
+                    baseline="center"
+                    letter-spacing="1"
+                ></a-text>
+            </a-entity>
+            
+            <a-ring 
+                position="0 0 0.02"
+                radius-inner="0.5"
+                radius-outer="0.6"
+                color="#00FF00"
+                opacity="0"
+                class="vr-indicator"
+                id="indicator-volver-a"
+                material="shader: flat; side: double"
+                look-at="#punto-referencia"
+            ></a-ring>
+        </a-entity>
+
+        <a-sky 
+            id="pantalla-video-b"
+            src="#video-opcion-b"
+            visible="false"
+        ></a-sky>
+        
+        <a-entity position="0 -0.8 -3" visible="false" id="volver-b" class="clickable">
+
+            <a-entity look-at="#punto-referencia"> 
+                <a-circle 
+                    radius="0.4"
+                    color="#A52019"
+                    class="boton-volver clickable"
+                    data-pantalla="inicio"
+                    animation__mouseenter="property: scale; to: 1.15 1.15 1.15; dur: 200"
+                    animation__mouseleave="property: scale; to: 1 1 1; dur: 200"
+                    material="shader: flat; side: double"
+                ></a-circle>
+                
+
+                <a-text 
+                    value="VOLVER"
+                    position="0 0 0.1"
+                    color="#FFFFFF"
+                    align="center"
+                    width="5" 
+                    font="roboto"
+                    shader="msdf"
+                    baseline="center"
+                    letter-spacing="3"
+                ></a-text>
+            </a-entity>
+
+            <a-ring
+                position="0 0 0.02"
+                radius-inner="0.5"
+                radius-outer="0.6"
+                color="#00FF00"
+                opacity="0"
+                class="vr-indicator"
+                id="indicator-volver-b"
+                material="shader: flat; side: double"
+                look-at="#punto-referencia" 
+            ></a-ring>
+        </a-entity>
+
+        <a-camera position="0 1.6 0" id="camera">
+            <a-cursor 
+                id="mouse-cursor"
+                fuse="true"
+                fuse-timeout="1000"
+                animation__click="property: scale; from: 0.1 0.1 0.1; to: 1 1 1; dur: 150"
+                animation__fusing="property: scale; from: 1 1 1; to: 0.1 0.1 0.1; dur: 1000"
+                raycaster="far: 100"
+                color="#FF3366"
+            ></a-cursor>
+        </a-camera>
+        
+        <!-- =============================== -->
+        <!-- CONTROLADORES VR (MANDOS) -->
+        <!-- =============================== -->
+        <!-- Mando izquierdo -->
+        <a-entity 
+            laser-controls="hand: left" 
+            raycaster="objects: .clickable, .boton-opcion, .boton-volver; far: 100; showLine: true; lineColor: #0088ff"
+            line="color: #0088ff; opacity: 0.5"
+            id="left-hand"
+        >
+            <!-- Indicador del láser -->
+            <a-sphere 
+                radius="0.02" 
+                color="#0088ff" 
+                position="0 0 -0.1"
+                class="laser-tip"
+            ></a-sphere>
+        </a-entity>
+        
+        <!-- Mando derecho -->
+        <a-entity 
+            laser-controls="hand: right" 
+            raycaster="objects: .clickable, .boton-opcion, .boton-volver; far: 100; showLine: true; lineColor: #ff8800"
+            line="color: #ff8800; opacity: 0.5"
+            id="right-hand"
+        >
+            <!-- Indicador del láser -->
+            <a-sphere 
+                radius="0.02" 
+                color="#ff8800" 
+                position="0 0 -0.1"
+                class="laser-tip"
+            ></a-sphere>
+        </a-entity>
+        
+    </a-scene>
+
+    <!-- =============================== -->
+    <!-- CÓDIGO MEJORADO -->
+    <!-- =============================== -->
+    <script>
+        // Esperar a que la página cargue
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("¡Tour virtual listo!");
+            
+            // Elementos importantes
+            var videoA = document.querySelector('#video-opcion-a');
+            var videoB = document.querySelector('#video-opcion-b');
+            var instrucciones = document.getElementById('instrucciones');
+            var clickSound = document.querySelector('#click-sound');
+            
+            // Estado de la aplicación
+            var estado = {
+                enVideo: false,
+                videoActual: null
+            };
+            
+            // Configurar los videos
+            videoA.setAttribute('autoplay', 'false');
+            videoA.crossOrigin = 'anonymous';
+            videoA.loop = false;
+            
+            videoB.setAttribute('autoplay', 'false');
+            videoB.crossOrigin = 'anonymous';
+            videoB.loop = false;
+            
+            // ============================================
+            // SISTEMA DE ACTUALIZACIÓN DEL PUNTO DE REFERENCIA
+            // ============================================
+            
+            // Crear un componente para actualizar dinámicamente el punto de referencia
+            AFRAME.registerComponent('update-reference', {
+                init: function() {
+                    this.camera = document.querySelector('#camera');
+                    this.referencePoint = document.querySelector('#punto-referencia');
+                },
+                
+                tick: function() {
+                    if (this.camera && this.referencePoint) {
+                        // Actualizar la posición del punto de referencia para que siga a la cámara
+                        const cameraPos = this.camera.getAttribute('position');
+                        this.referencePoint.setAttribute('position', cameraPos);
+                    }
+                }
+            });
+            
+            // Aplicar el componente a la escena
+            const scene = document.querySelector('a-scene');
+            scene.setAttribute('update-reference', '');
+            
+            // ============================================
+            // FUNCIONES DE UTILIDAD
+            // ============================================
+            
+            // Reproducir sonido de click
+            function playClickSound() {
+                if (clickSound) {
+                    clickSound.currentTime = 0;
+                    clickSound.play().catch(e => console.log("Sonido no disponible"));
+                }
+            }
+            
+            // Mostrar indicador VR
+            function showVRIndicator(elementId) {
+                var indicator = document.getElementById('indicator-' + elementId);
+                if (indicator) {
+                    indicator.setAttribute('opacity', '0.7');
+                }
+            }
+            
+            // Ocultar indicador VR
+            function hideVRIndicator(elementId) {
+                var indicator = document.getElementById('indicator-' + elementId);
+                if (indicator) {
+                    indicator.setAttribute('opacity', '0');
+                }
+            }
+            
+            // DESACTIVAR botones de opciones (hacerlos no clickeables)
+            function desactivarBotonesOpciones() {
+                var botones = document.querySelectorAll('.boton-opcion');
+                botones.forEach(function(boton) {
+                    // Quitar la clase clickable
+                    boton.classList.remove('clickable');
+                    // Añadir clase no-clickeable
+                    boton.classList.add('no-clickeable');
+                    // Desactivar en el contenedor padre también
+                    var contenedor = boton.closest('[id^="boton-"]');
+                    if (contenedor) {
+                        contenedor.setAttribute('data-activo', 'false');
+                    }
+                });
+                console.log("🔒 Botones de opciones DESACTIVADOS");
+            }
+            
+            // ACTIVAR botones de opciones (hacerlos clickeables)
+            function activarBotonesOpciones() {
+                var botones = document.querySelectorAll('.boton-opcion');
+                botones.forEach(function(boton) {
+                    // Añadir la clase clickable
+                    boton.classList.add('clickable');
+                    // Quitar clase no-clickeable
+                    boton.classList.remove('no-clickeable');
+                    // Activar en el contenedor padre también
+                    var contenedor = boton.closest('[id^="boton-"]');
+                    if (contenedor) {
+                        contenedor.setAttribute('data-activo', 'true');
+                    }
+                });
+                console.log("🔓 Botones de opciones ACTIVADOS");
+            }
+            
+            // Volver al inicio
+            function volverAlInicio() {
+                console.log("Volviendo al inicio");
+                
+                // Ocultar todos los videos
+                document.getElementById('pantalla-video-a').setAttribute('visible', 'false');
+                document.getElementById('pantalla-video-b').setAttribute('visible', 'false');
+                
+                // Ocultar botones VOLVER
+                document.getElementById('volver-a').setAttribute('visible', 'false');
+                document.getElementById('volver-b').setAttribute('visible', 'false');
+                
+                // Mostrar imagen 360 del instituto
+                document.getElementById('pantalla-inicio').setAttribute('visible', 'true');
+                
+                // Mostrar botones MARKETING y PUBLICIDAD
+                document.getElementById('boton-marketing').setAttribute('visible', 'true');
+                document.getElementById('boton-publicidad').setAttribute('visible', 'true');
+                
+                // ACTIVAR los botones de nuevo
+                activarBotonesOpciones();
+                
+                // Mostrar instrucciones de nuevo
+                instrucciones.classList.remove('oculto');
+                
+                // Pausar videos y reiniciar
+                videoA.pause();
+                videoA.currentTime = 0;
+                videoB.pause();
+                videoB.currentTime = 0;
+                
+                // Actualizar estado
+                estado.enVideo = false;
+                estado.videoActual = null;
+            }
+            
+            // ============================================
+            // DETECTAR CUANDO TERMINAN LOS VIDEOS
+            // ============================================
+            videoA.addEventListener('ended', function() {
+                console.log("Video MARKETING terminado");
+                setTimeout(volverAlInicio, 500);
+            });
+            
+            videoB.addEventListener('ended', function() {
+                console.log("Video PUBLICIDAD terminado");
+                setTimeout(volverAlInicio, 500);
+            });
+            
+            // ============================================
+            // MANEJADOR DE CLIC UNIVERSAL CON VERIFICACIÓN
+            // ============================================
+            function manejarClickEnBoton(boton) {
+                // VERIFICAR si el botón está activo
+                var contenedor = boton.closest('[id^="boton-"]');
+                var activo = contenedor ? contenedor.getAttribute('data-activo') === 'true' : true;
+                
+                if (!activo) {
+                    console.log("⛔ Botón DESACTIVADO, click ignorado");
+                    return; // No hacer nada si está desactivado
+                }
+                
+                playClickSound();
+                
+                var videoId = boton.getAttribute('data-video');
+                console.log("Click en:", videoId);
+                
+                // Ocultar imagen 360
+                document.getElementById('pantalla-inicio').setAttribute('visible', 'false');
+                
+                // Ocultar todos los botones
+                document.getElementById('boton-marketing').setAttribute('visible', 'false');
+                document.getElementById('boton-publicidad').setAttribute('visible', 'false');
+                
+                // DESACTIVAR los botones para evitar clicks accidentales
+                desactivarBotonesOpciones();
+                
+                // Ocultar instrucciones
+                instrucciones.classList.add('oculto');
+                
+                // Mostrar el video correspondiente
+                if (videoId === 'video-opcion-a') {
+                    document.getElementById('pantalla-video-a').setAttribute('visible', 'true');
+                    document.getElementById('volver-a').setAttribute('visible', 'true');
+                    videoA.play();
+                    estado.videoActual = 'A';
+                } 
+                else if (videoId === 'video-opcion-b') {
+                    document.getElementById('pantalla-video-b').setAttribute('visible', 'true');
+                    document.getElementById('volver-b').setAttribute('visible', 'true');
+                    videoB.play();
+                    estado.videoActual = 'B';
+                }
+                
+                estado.enVideo = true;
+            }
+            
+            // ============================================
+            // EVENTOS PARA BOTONES MARKETING/PUBLICIDAD
+            // ============================================
+            function configurarEventosBotonesOpciones() {
+                document.querySelectorAll('.boton-opcion').forEach(function(boton) {
+                    // Remover listeners antiguos si existen
+                    var nuevoBoton = boton.cloneNode(true);
+                    boton.parentNode.replaceChild(nuevoBoton, boton);
+                    
+                    // Click con ratón - CON VERIFICACIÓN
+                    nuevoBoton.addEventListener('click', function(event) {
+                        event.stopPropagation();
+                        event.preventDefault();
+                        
+                        // Verificar estado
+                        if (estado.enVideo) {
+                            console.log("⛔ Ya hay un video reproduciéndose, click ignorado");
+                            return false;
+                        }
+                        
+                        manejarClickEnBoton(this);
+                        return false;
+                    });
+                    
+                    // Hover para VR
+                    nuevoBoton.addEventListener('mouseenter', function(event) {
+                        if (estado.enVideo) return; // No hacer hover si hay video
+                        event.stopPropagation();
+                        var videoId = this.getAttribute('data-video');
+                        showVRIndicator(videoId.split('-')[2]);
+                    });
+                    
+                    nuevoBoton.addEventListener('mouseleave', function(event) {
+                        if (estado.enVideo) return; // No hacer hover si hay video
+                        event.stopPropagation();
+                        var videoId = this.getAttribute('data-video');
+                        hideVRIndicator(videoId.split('-')[2]);
+                    });
+                });
+            }
+            
+            // ============================================
+            // EVENTOS PARA BOTONES VOLVER
+            // ============================================
+            function configurarEventosBotonesVolver() {
+                document.querySelectorAll('.boton-volver').forEach(function(boton) {
+                    // Remover listeners antiguos si existen
+                    var nuevoBoton = boton.cloneNode(true);
+                    boton.parentNode.replaceChild(nuevoBoton, boton);
+                    
+                    // Click con ratón
+                    nuevoBoton.addEventListener('click', function(event) {
+                        event.stopPropagation();
+                        event.preventDefault();
+                        playClickSound();
+                        volverAlInicio();
+                        return false;
+                    });
+                    
+                    // Hover para VR
+                    nuevoBoton.addEventListener('mouseenter', function(event) {
+                        event.stopPropagation();
+                        var parent = this.parentElement.parentElement;
+                        var parentId = parent.id;
+                        showVRIndicator(parentId);
+                    });
+                    
+                    nuevoBoton.addEventListener('mouseleave', function(event) {
+                        event.stopPropagation();
+                        var parent = this.parentElement.parentElement;
+                        var parentId = parent.id;
+                        hideVRIndicator(parentId);
+                    });
+                });
+            }
+            
+            // ============================================
+            // INICIALIZAR EVENTOS DESPUÉS DE CARGA COMPLETA
+            // ============================================
+            function inicializarSistemaCompleto() {
+                console.log("🔄 Inicializando sistema completo...");
+                
+                configurarEventosBotonesOpciones();
+                configurarEventosBotonesVolver();
+                
+                console.log("✅ Sistema completamente inicializado");
+            }
+            
+            // Esperar a que A-Frame cargue completamente
+            scene.addEventListener('loaded', function() {
+                console.log("✅ Escena A-Frame cargada");
+                setTimeout(inicializarSistemaCompleto, 1000);
+            });
+            
+            // Si ya estaba cargado
+            if (scene.hasLoaded) {
+                setTimeout(inicializarSistemaCompleto, 500);
+            }
+            
+        });
+    </script>
+    
+</body>
+</html>
